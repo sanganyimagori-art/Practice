@@ -45,6 +45,28 @@ module.exports = async ({ github, context, core, isAllowListed }) => {
     return;
   }
 
+  // Assignees of a linked issue are exempt from the triage and open-for-contribution gates
+  // below, so this check must run before them. Naomi's Sprints assignees additionally get
+  // the label applied.
+  const prAuthor = context.payload.pull_request.user.login;
+  const assignedIssues = linkedIssues.filter(issue =>
+    issue.assignees.nodes.some(a => a.login === prAuthor)
+  );
+  if (assignedIssues.length > 0) {
+    const isNaomiSprintAssignee = assignedIssues.some(issue =>
+      issue.labels.nodes.some(l => l.name === "Naomi's Sprints")
+    );
+    if (isNaomiSprintAssignee) {
+      await github.rest.issues.addLabels({
+        owner: context.repo.owner,
+        repo: context.repo.repo,
+        issue_number: context.payload.pull_request.number,
+        labels: ["Naomi's Sprints"]
+      });
+    }
+    return;
+  }
+
   const hasWaitingTriage = linkedIssues.some(issue =>
     issue.labels.nodes.some(l => l.name === 'status: waiting triage')
   );
@@ -52,22 +74,6 @@ module.exports = async ({ github, context, core, isAllowListed }) => {
     core.setOutput('failure_reason', 'waiting_triage');
     core.setFailed('Linked issue has not been triaged yet.');
     await addDeprioritizedLabel(github, context);
-    return;
-  }
-
-  const prAuthor = context.payload.pull_request.user.login;
-  const isNaomiSprintAssignee = linkedIssues.some(
-    issue =>
-      issue.labels.nodes.some(l => l.name === "Naomi's Sprints") &&
-      issue.assignees.nodes.some(a => a.login === prAuthor)
-  );
-  if (isNaomiSprintAssignee) {
-    await github.rest.issues.addLabels({
-      owner: context.repo.owner,
-      repo: context.repo.repo,
-      issue_number: context.payload.pull_request.number,
-      labels: ["Naomi's Sprints"]
-    });
     return;
   }
 

@@ -1,12 +1,25 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import i18n from '../../../../i18n/config-for-tests';
 import { generateSearchLink } from './help-modal';
 
 vi.unmock('react-i18next');
 
 describe('generateSearchLink', () => {
-  it("should return a link with search query containing block name and challenge title if the title includes 'step'", async () => {
+  it('should only include the challenge title when the block title matches it', async () => {
     await i18n.reloadResources('en', 'intro');
+
+    const link = generateSearchLink(
+      'python-v9.blocks.workshop-shortest-path-algorithm.title',
+      'workshop-shortest-path-algorithm',
+      'python-v9'
+    );
+
+    expect(link).toBe(
+      'https://forum.freecodecamp.org/search?q=python-v9.blocks.workshop-shortest-path-algorithm.title%20in%3Atitle'
+    );
+  });
+
+  it('should include the block title for step-based challenges when it differs from the challenge title', () => {
     const link = generateSearchLink(
       'Step 10',
       'learn-basic-javascript-by-building-a-role-playing-game',
@@ -18,7 +31,7 @@ describe('generateSearchLink', () => {
     );
   });
 
-  it("should return a link with search query containing block name and challenge title if the title includes 'task'", () => {
+  it('should include the block title for task-based challenges when it differs from the challenge title', () => {
     const link = generateSearchLink(
       'Task 10',
       'learn-greetings-in-your-first-day-at-the-office',
@@ -30,7 +43,7 @@ describe('generateSearchLink', () => {
     );
   });
 
-  it("should return a link with search query containing only challenge title if the title does not include 'step' or 'task'", () => {
+  it('should include the block title for non-step challenges when it differs from the challenge title', () => {
     const link = generateSearchLink(
       'Perform Basic String Formatting in C#',
       'write-your-first-code-using-c-sharp',

@@ -24,7 +24,10 @@ interface HelpModalProps {
   openVideoModal: () => void;
 }
 
-const { forumLocation } = envData;
+const forumLocation =
+  'forumLocation' in (envData as Record<string, unknown>)
+    ? String((envData as Record<string, unknown>)['forumLocation'])
+    : '';
 const DESCRIPTION_MIN_CHARS = 50;
 const DESCRIPTION_MAX_CHARS = 500;
 const RSA = forumLocation + '/t/19514';
@@ -48,8 +51,9 @@ export const generateSearchLink = (
   superBlock: string
 ) => {
   const titleText = t(`intro:${superBlock}.blocks.${block}.title`);
+  const searchTitle = titleText !== title ? `${titleText} - ${title}` : title;
   const selector = 'in:title';
-  const query = encodeURIComponent(`${titleText} - ${title} ${selector}`);
+  const query = encodeURIComponent(`${searchTitle} ${selector}`);
   const search = `${forumLocation}/search?q=${query}`;
   return search;
 };

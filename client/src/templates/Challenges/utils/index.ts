@@ -1,18 +1,12 @@
 import i18next from 'i18next';
-import envData from '../../../../config/env.json';
-
-const { forumLocation } = envData;
-
 interface GuideData {
   forumTopicId?: number;
-  title?: string;
 }
 
-export function getGuideUrl({ forumTopicId, title = '' }: GuideData): string {
-  title = encodeURIComponent(title);
+export function getGuideUrl({ forumTopicId }: GuideData): string {
   return forumTopicId
     ? `https://forum.freecodecamp.org/t/${forumTopicId}`
-    : `${forumLocation}/search?q=${title}%20in%3Atitle%20order%3Aviews`;
+    : '';
 }
 
 export function isGoodXHRStatus(status?: string): boolean {
